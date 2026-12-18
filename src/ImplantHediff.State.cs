@@ -14,7 +14,7 @@ public sealed partial class ImplantHediff
         State.ExposeData();
     }
 
-    void TrySwitchState() => TrySetState(State.Next, Pawn);
+    private void TrySwitchState() => TrySetState(State.Next, Pawn);
 
     public void TrySetState(State state, object by)
     {
@@ -32,10 +32,10 @@ public sealed partial class ImplantHediff
         switch (state)
         {
             case ImplantState.State.Arms:
-                AddDisability(BodyPartTagDefOf.ManipulationLimbCore, GetDisabilityStage(PawnCapacityDefOf.Manipulation));
+                AddDisability(BodyPartTagDefOf.ManipulationLimbCore, PawnCapacityDefOf.Manipulation);
                 break;
             case ImplantState.State.Legs:
-                AddDisability(BodyPartTagDefOf.MovingLimbCore, GetDisabilityStage(PawnCapacityDefOf.Moving));
+                AddDisability(BodyPartTagDefOf.MovingLimbCore, PawnCapacityDefOf.Moving);
                 break;
             default:
                 break;

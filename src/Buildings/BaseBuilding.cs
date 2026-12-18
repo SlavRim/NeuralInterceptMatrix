@@ -8,14 +8,19 @@ public partial class BaseBuilding : Building
     public Territory Territory;
     public Territory.Locator<Pawn> PawnLocator;
 
-    float radius;
+    private float radius;
     public float Radius
     {
-        get => Territory.Radius = radius;
-        set => Territory.Radius = radius = value;
+        get => radius;
+        set
+        {
+            radius = value;
+            if (Territory is not null) 
+                Territory.Radius = value;
+        }
     }
 
-    new Def def => base.def as Def;
+    private new Def def => base.def as Def;
 
     public CompForbiddable Forbiddable => GetComp<CompForbiddable>();
     public CompPowerTrader Power => GetComp<CompPowerTrader>();
@@ -48,25 +53,35 @@ public partial class BaseBuilding : Building
         EnterState.ExposeData();
         ExitState.ExposeData();
         Scribe_Values.Look(ref radius, "radius", def.DefaultRadius);
+        if (Scribe.mode == LoadSaveMode.PostLoadInit && def.RadiusResizable)
+            radius = def.ProperRadius(radius);
+    }
+
+    public override void PostMake()
+    {
+        base.PostMake();
+        radius = def.DefaultRadius;
     }
 
     public override IEnumerable<Gizmo> GetGizmos()
     {
-        var gizmos = base.GetGizmos();
-        gizmos ??= new List<Gizmo>();
-        if(def.RadiusResizable)
+        // Only our own gizmos depend on Active; the base ones (forbid, flick) must stay
+        // usable, otherwise a forbidden or switched-off building could never be re-enabled.
+        var active = Active;
+        var own = def.RadiusResizable
+            ? new Gizmo[] { EnterSwitcher, ExitSwitcher, ResizerIncrease, ResizerDecrease }
+            : new Gizmo[] { EnterSwitcher, ExitSwitcher };
+        foreach (var gizmo in own)
         {
-            gizmos = gizmos
-                .Prepend(ResizerDecrease)
-                .Prepend(ResizerIncrease);
+            if (gizmo is null) continue;
+            gizmo.disabled = !active;
+            yield return gizmo;
         }
-        gizmos = gizmos
-            .Prepend(ExitSwitcher)
-            .Prepend(EnterSwitcher)
-            .Where(x => x is not null);
-        foreach (var gizmo in gizmos)
-            gizmo.disabled = !Active;
-        return gizmos;
+        var baseGizmos = base.GetGizmos();
+        if (baseGizmos is null) yield break;
+        foreach (var gizmo in baseGizmos)
+            if (gizmo is not null)
+                yield return gizmo;
     }
 
     public override void DrawExtraSelectionOverlays()
@@ -75,17 +90,13 @@ public partial class BaseBuilding : Building
         if (Radius > 0.1f) GenDraw.DrawRadiusRing(Position, Radius, Color.green);
     }
 
-    public bool Active => !Forbiddable.Forbidden && Power.PowerOn;
+    public bool Active => Forbiddable is { Forbidden: false } && Power is { PowerOn: true };
 
-    private void PawnStaying(Pawn pawn)
-    {
-        TrySetState(pawn, true);
-    }
-    private void PawnExit(Pawn pawn)
-    {
-        TrySetState(pawn, false);
-    }
-    void TrySetState(Pawn pawn, bool enter)
+    private void PawnStaying(Pawn pawn) => TrySetState(pawn, true);
+
+    private void PawnExit(Pawn pawn) => TrySetState(pawn, false);
+
+    private void TrySetState(Pawn pawn, bool enter)
     {
         if (!Active) return;
         pawn.TryGetImplant()?.TrySetState(enter ? EnterState : ExitState, enter ? this : null);
@@ -94,7 +105,9 @@ public partial class BaseBuilding : Building
     public override void SpawnSetup(Map map, bool respawningAfterLoad)
     {
         base.SpawnSetup(map, respawningAfterLoad);
-        Territory ??= new(Map, Position, def.specialDisplayRadius);
+        if (!respawningAfterLoad && radius <= 0f)
+            radius = def.DefaultRadius;
+        Territory = new(Map, Position, radius);
         var events = Territory.PawnEvents;
         events.OnEnter += PawnStaying;
         events.OnStay += PawnStaying;
@@ -105,23 +118,35 @@ public partial class BaseBuilding : Building
         };
     }
 
-    bool lastActive;
+    /// <summary>Forgets every pawn inside the territory and applies <see cref="ExitState"/> to it.</summary>
+    private void ReleaseEnteredPawns(object by)
+    {
+        if (Territory is null) return;
+        foreach (var thing in Territory.EnteredThings.ToList())
+        {
+            Territory.SetEnterState(thing, false);
+            if (thing is Pawn pawn)
+                pawn.TryGetImplant()?.TrySetState(ExitState, by);
+        }
+    }
+
+    public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
+    {
+        // Pawns inside must not stay locked in EnterState after the building is gone.
+        ReleaseEnteredPawns(null);
+        Territory = null;
+        base.DeSpawn(mode);
+    }
+
+    private bool lastActive;
     public override void Tick()
     {
         base.Tick();
-        def.specialDisplayRadius = def.RadiusMax;
         if (!lastActive)
-        {
-            foreach (var thing in Territory.EnteredThings.ToList())
-            {
-                Territory.SetEnterState(thing, false);
-                if(thing is Pawn pawn) 
-                    pawn.TryGetImplant()?.TrySetState(ExitState, this);
-            }
-        }
+            ReleaseEnteredPawns(this);
         lastActive = Active;
         var consumption = 0f;
-#if v1_4
+#if RW_1_4_OR_GREATER
         consumption = Power.Props.PowerConsumption;
 #else
         consumption = Power.Props.basePowerConsumption;

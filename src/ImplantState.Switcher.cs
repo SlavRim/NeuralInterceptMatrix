@@ -4,7 +4,7 @@ partial class ImplantState
 {
     public class Switcher : Command_Action
     {
-        Texture2D toggleIcon;
+        private Texture2D toggleIcon;
         public Texture2D ToggleIcon => toggleIcon ??= ContentFinder<Texture2D>.Get(Defs.NIM_StateProperties.toggleIconPath, false);
 
         public Action<Switcher> render;

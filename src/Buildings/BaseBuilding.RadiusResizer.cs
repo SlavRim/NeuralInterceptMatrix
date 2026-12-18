@@ -4,8 +4,7 @@ public partial class BaseBuilding
 {
     public class RadiusResizer : Command_Action
     {
-        Texture2D toggleIcon;
-        public Texture2D ToggleIcon => toggleIcon ??= ContentFinder<Texture2D>.Get(Defs.NIM_StateProperties.toggleIconPath, false);
+        public Texture2D ToggleIcon => field ??= ContentFinder<Texture2D>.Get(Defs.NIM_StateProperties.toggleIconPath, false);
 
         public Action<RadiusResizer> render;
 

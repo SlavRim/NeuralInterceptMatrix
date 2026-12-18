@@ -9,7 +9,7 @@ partial class Definitions
     public static ImplantInstallSurgery NIM_ImplantInstall;
 
 
-    static List<DefHyperlink> hyperlinks;
+    private static List<DefHyperlink> hyperlinks;
     public static List<DefHyperlink> Hyperlinks => hyperlinks ??= new()
     {
         new DefHyperlink(NIM_Implant)

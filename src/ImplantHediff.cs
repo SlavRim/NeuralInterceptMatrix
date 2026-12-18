@@ -36,7 +36,7 @@ public sealed partial class ImplantHediff : Hediff_Implant
         setMax = 0.0f
     };
 
-    private static HediffStage GetDisabilityStage(PawnCapacityDef capacity) => new() {
+    internal static HediffStage GetDisabilityStage(PawnCapacityDef capacity) => new() {
         capMods = new() {
             GetBadCapacityModifier(capacity)
         }
@@ -69,17 +69,20 @@ public sealed partial class ImplantHediff : Hediff_Implant
         disabilities.Clear();
     }
     public void RemoveDisability(DisabilityHediff hediff) => Health.RemoveHediff(hediff);
-    public void AddDisability(BodyPartTagDef tag, HediffStage stage)
+    public void AddDisability(BodyPartTagDef tag, PawnCapacityDef capacity)
     {
         foreach (var part in Body.GetPartsWithTag(tag))
         {
             try
             {
-                var hediff = new DisabilityHediff(stage);
+                var hediff = new DisabilityHediff(capacity);
                 Health.AddHediff(hediff, part);
                 disabilities.Add(hediff);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Log.Error(ex.ToStringSafe());
+            }
         }
     }
 
@@ -93,6 +96,8 @@ public sealed partial class ImplantHediff : Hediff_Implant
 
     public void DisallowBadJob(Pawn_JobTracker jobs, JobCondition condition = JobCondition.InterruptForced)
     {
+        // curJob is null between jobs (and for downed pawns), which used to throw every tick.
+        if (jobs?.curJob is null) return;
         if (jobs.curJob.jobGiver is
             JobGiver_AIFightEnemy or
             JobGiver_AIFightEnemies or

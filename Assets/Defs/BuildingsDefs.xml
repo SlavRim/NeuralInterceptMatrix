@@ -42,7 +42,6 @@
 		<drawerType>MapMeshOnly</drawerType>
 		<rotatable>false</rotatable>
 		<neverMultiSelect>false</neverMultiSelect>
-		<placingDraggableDimensions>1</placingDraggableDimensions>
 		<terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
 		<designationCategory>Security</designationCategory>
 		<costList>
@@ -94,7 +93,6 @@
 
 		<rotatable>false</rotatable>
 		<neverMultiSelect>false</neverMultiSelect>
-		<placingDraggableDimensions>1</placingDraggableDimensions>
 		<staticSunShadowHeight>1.0</staticSunShadowHeight>
 		<designationCategory>Security</designationCategory>
 		<costList>
