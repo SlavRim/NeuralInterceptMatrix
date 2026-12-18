@@ -1,13 +1,9 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="SlavRim.ModSdk">
 
 	<PropertyGroup>
-		<Configurations />
+		<ModName>NeuralInterceptMatrix</ModName>
+        <RootNamespace>NeuralInterceptMatrix</RootNamespace>
+        <PackageId>Sl4vP0weR.NeuralInterceptMatrix</PackageId>
 	</PropertyGroup>
-	
-	<PropertyGroup>
-		<ModSharedProps>$(SolutionDir)Shared/Mod.props.csproj</ModSharedProps>
-	</PropertyGroup>
-	
-	<Import Project="$(ModSharedProps)" />
 
 </Project>

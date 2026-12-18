@@ -6,11 +6,11 @@ public static partial class Extensions
     public static ImplantHediff TryGetImplant(this Pawn pawn)
     {
         var hediffSet = pawn?.health.hediffSet;
-#if v1_3
-        var NIM = hediffSet?.GetHediffs<ImplantHediff>().FirstOrDefault();
+#if RW_1_4_OR_GREATER
+        var implant = hediffSet?.GetFirstHediff<ImplantHediff>();
 #else
-        var NIM = hediffSet?.GetFirstHediff<ImplantHediff>();
+        var implant = hediffSet?.GetHediffs<ImplantHediff>().FirstOrDefault();
 #endif
-        return NIM;
+        return implant;
     }
 }

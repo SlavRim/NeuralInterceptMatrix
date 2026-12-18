@@ -2,7 +2,7 @@ using static NeuralInterceptMatrix.ImplantState;
 
 namespace NeuralInterceptMatrix;
 
-public partial class ImplantHediff : Hediff_Implant
+public sealed partial class ImplantHediff : Hediff_Implant
 {
     public ImplantHediff()
     {
@@ -17,11 +17,11 @@ public partial class ImplantHediff : Hediff_Implant
         State.StateUpdated += ApplyState;
     }
 
-    public Pawn Pawn => pawn;
+    public Pawn? Pawn => pawn;
     public Pawn_HealthTracker Health => pawn.health;
     public BodyDef Body => Part.body;
 
-    public virtual Switcher Switcher { get; } = new();
+    public Switcher Switcher { get; } = new();
 
     public override IEnumerable<Gizmo> GetGizmos()
     {
@@ -48,20 +48,20 @@ public partial class ImplantHediff : Hediff_Implant
     {
         get
         {
-#if v1_3
+#if RW_1_4_OR_GREATER
+            List<DisabilityHediff> hediffs = new();
+            Health.hediffSet.GetHediffs<DisabilityHediff>(ref hediffs);
+            return disabilities
+                .Concat(hediffs)
+                .Distinct();
+#else
             return disabilities
                 .Concat(Health.hediffSet.GetHediffs<DisabilityHediff>())
                 .Distinct();
-#else
-            List<DisabilityHediff> hediffs = new();
-                        Health.hediffSet.GetHediffs<DisabilityHediff>(ref hediffs);
-                        return disabilities
-                            .Concat(hediffs)
-                            .Distinct();
 #endif
         }
     }
-    public void RemoveDisabillities()
+    public void RemoveDisabilities()
     {
         foreach (var disability in Disabilities)
             RemoveDisability(disability);

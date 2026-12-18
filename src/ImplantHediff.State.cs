@@ -2,9 +2,9 @@
 
 namespace NeuralInterceptMatrix;
 
-public partial class ImplantHediff
+public sealed partial class ImplantHediff
 {
-    public virtual ImplantState State { get; } = new();
+    public ImplantState State { get; } = new();
 
     public bool AbleToSetState => (!Health.Dead) && Pawn.IsUnderControl();
 
@@ -14,24 +14,20 @@ public partial class ImplantHediff
         State.ExposeData();
     }
 
-    void TrySwitchState()
-    {
-        TrySetState(State.Next, Pawn);
-    }
+    void TrySwitchState() => TrySetState(State.Next, Pawn);
+
     public void TrySetState(State state, object by)
     {
         if (!AbleToSetState) return;
         SetState(state, by);
     }
-    public void SetState(State state, object by)
-    {
-        State.Set(state, by);
-    }
+
+    public void SetState(State state, object by) => State.Set(state, by);
 
     public void ApplyState()
     {
         if (Pawn is null) return;
-        RemoveDisabillities();
+        RemoveDisabilities();
         State state = State;
         switch (state)
         {
@@ -49,6 +45,6 @@ public partial class ImplantHediff
     public override void Tick()
     {
         if (!AbleToSetState) 
-        base.Tick();
+            base.Tick();
     }
 }
