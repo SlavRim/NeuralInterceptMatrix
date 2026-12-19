@@ -68,7 +68,7 @@
 
 	<NeuralInterceptMatrix.Buildings.TowerDef ParentName="NIM_BuildableBase">
 		<label>N.I.M. Control Tower</label>
-		<description>A radio-control tower used to automatically interface with local implanted Neural Intercept Matrices. </description>
+		<description>A radio-control tower used to automatically interface with local implanted Neural Intercept Matrices.</description>
 
 		<size>(3,3)</size>
 		<terrainAffordanceNeeded>Heavy</terrainAffordanceNeeded>
